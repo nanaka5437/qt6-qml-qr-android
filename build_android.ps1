@@ -52,7 +52,14 @@ $configureArgs = @(
 )
 
 & "$qtPrefix\bin\qt-cmake.bat" @configureArgs
+if ($LASTEXITCODE -ne 0) {
+    throw "CMake configure failed with exit code $LASTEXITCODE."
+}
+
 & $ninja -C $buildDir
+if ($LASTEXITCODE -ne 0) {
+    throw "Debug build failed with exit code $LASTEXITCODE."
+}
 
 $debugApk = ".\$buildDir\android-build\build\outputs\apk\debug\android-build-debug.apk"
 $resultApk = ".\$buildDir\QtQmlQrAndroid-debug.apk"
