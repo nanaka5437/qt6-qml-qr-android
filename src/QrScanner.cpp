@@ -359,7 +359,9 @@ QString QrScanner::decodeImage(const QImage& image) const
                              .setTryRotate(true)
                              .setTryHarder(true)
                              .setMaxNumberOfSymbols(1);
-    const ZXing::ImageView view(gray.constBits(), gray.width(), gray.height(), ZXing::ImageFormat::Lum);
+    // QImage pads each scanline to 32 bits, so the stride can be larger than the width.
+    const ZXing::ImageView view(gray.constBits(), gray.width(), gray.height(), ZXing::ImageFormat::Lum,
+                                static_cast<int>(gray.bytesPerLine()));
     const auto result = ZXing::ReadBarcode(view, options);
 
     if (!result.isValid())
