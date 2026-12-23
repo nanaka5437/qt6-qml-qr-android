@@ -124,6 +124,7 @@ ApplicationWindow {
                         Layout.fillHeight: true
 
                         Rectangle {
+                            id: previewFrame
                             anchors.fill: parent
                             radius: 24
                             color: "#091018"
@@ -162,8 +163,8 @@ ApplicationWindow {
                                 SequentialAnimation on y {
                                     loops: Animation.Infinite
                                     running: scanner.running
-                                    NumberAnimation { from: parent.height * 0.28; to: parent.height * 0.68; duration: 1700; easing.type: Easing.InOutQuad }
-                                    NumberAnimation { from: parent.height * 0.68; to: parent.height * 0.28; duration: 1700; easing.type: Easing.InOutQuad }
+                                    NumberAnimation { from: previewFrame.height * 0.28; to: previewFrame.height * 0.68; duration: 1700; easing.type: Easing.InOutQuad }
+                                    NumberAnimation { from: previewFrame.height * 0.68; to: previewFrame.height * 0.28; duration: 1700; easing.type: Easing.InOutQuad }
                                 }
                             }
 
