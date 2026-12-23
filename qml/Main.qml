@@ -242,6 +242,8 @@ ApplicationWindow {
                                     readOnly: true
                                     wrapMode: TextEdit.WrapAnywhere
                                     background: Rectangle {
+                                        implicitWidth: 120
+                                        implicitHeight: 56
                                         radius: 12
                                         color: "#0d1520"
                                         border.color: "#213245"
@@ -337,6 +339,8 @@ ApplicationWindow {
                                     placeholderTextColor: "#6e8096"
                                     selectByMouse: true
                                     background: Rectangle {
+                                        implicitWidth: 120
+                                        implicitHeight: 56
                                         radius: 12
                                         color: "#0d1520"
                                         border.color: "#213245"
