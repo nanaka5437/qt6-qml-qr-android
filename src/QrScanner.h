@@ -94,6 +94,7 @@ private:
     QString m_lastAcceptedResult;
     bool m_running = false;
     bool m_decodeInFlight = false;
+    bool m_discardPendingDecode = false;
     int m_scanCount = 0;
     int m_duplicateCooldownMs = 1800;
     qint64 m_lastAcceptedAtMs = 0;
