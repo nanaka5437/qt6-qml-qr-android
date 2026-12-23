@@ -232,18 +232,21 @@ ApplicationWindow {
                                 }
                             }
 
-                            TextArea {
-                                text: scanner.lastResult.length > 0 ? scanner.lastResult : "No QR code detected yet."
-                                color: "white"
-                                readOnly: true
-                                wrapMode: TextEdit.WrapAnywhere
-                                background: Rectangle {
-                                    radius: 12
-                                    color: "#0d1520"
-                                    border.color: "#213245"
-                                }
+                            ScrollView {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 120
+
+                                TextArea {
+                                    text: scanner.lastResult.length > 0 ? scanner.lastResult : "No QR code detected yet."
+                                    color: "white"
+                                    readOnly: true
+                                    wrapMode: TextEdit.WrapAnywhere
+                                    background: Rectangle {
+                                        radius: 12
+                                        color: "#0d1520"
+                                        border.color: "#213245"
+                                    }
+                                }
                             }
 
                             Label {
@@ -322,21 +325,24 @@ ApplicationWindow {
                                 font.bold: true
                             }
 
-                            TextArea {
-                                id: generatorInput
-                                color: "white"
-                                wrapMode: TextEdit.Wrap
-                                placeholderText: "Type any text, URL, contact string, or note."
-                                placeholderTextColor: "#6e8096"
-                                selectByMouse: true
-                                background: Rectangle {
-                                    radius: 12
-                                    color: "#0d1520"
-                                    border.color: "#213245"
-                                }
+                            ScrollView {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 140
-                                onTextChanged: if (generator.inputText !== text) generator.inputText = text
+
+                                TextArea {
+                                    id: generatorInput
+                                    color: "white"
+                                    wrapMode: TextEdit.Wrap
+                                    placeholderText: "Type any text, URL, contact string, or note."
+                                    placeholderTextColor: "#6e8096"
+                                    selectByMouse: true
+                                    background: Rectangle {
+                                        radius: 12
+                                        color: "#0d1520"
+                                        border.color: "#213245"
+                                    }
+                                    onTextChanged: if (generator.inputText !== text) generator.inputText = text
+                                }
                             }
 
                             Connections {
