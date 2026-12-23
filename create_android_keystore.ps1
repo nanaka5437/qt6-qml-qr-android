@@ -25,6 +25,11 @@ if (Test-Path $keystoreFullPath) {
     throw "Keystore already exists: $keystoreFullPath"
 }
 
+$signingPropertiesPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath(".\android-signing.properties")
+if (Test-Path $signingPropertiesPath) {
+    throw "Signing properties already exist: $signingPropertiesPath. Move them away first so the existing passwords are not lost."
+}
+
 if ([string]::IsNullOrWhiteSpace($StorePassword)) {
     $StorePassword = [Guid]::NewGuid().ToString("N") + "A1!"
 }
@@ -45,13 +50,18 @@ $distinguishedName = "CN=$CommonName, OU=$OrganizationalUnit, O=$Organization, C
     -dname $distinguishedName `
     -storepass $StorePassword `
     -keypass $KeyPassword
+if ($LASTEXITCODE -ne 0) {
+    throw "keytool failed with exit code $LASTEXITCODE."
+}
 
-@"
+$signingProperties = @"
 storeFile=$KeystorePath
 storePassword=$StorePassword
 keyAlias=$Alias
 keyPassword=$KeyPassword
-"@ | Set-Content -Encoding utf8NoBOM -Path ".\android-signing.properties"
+"@
+# Set-Content -Encoding utf8NoBOM is not available in Windows PowerShell 5.1.
+[System.IO.File]::WriteAllText($signingPropertiesPath, $signingProperties + [Environment]::NewLine)
 
 Write-Host "Created keystore: $keystoreFullPath"
 Write-Host "Created local signing properties: android-signing.properties"
