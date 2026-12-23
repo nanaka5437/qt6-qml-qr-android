@@ -20,6 +20,8 @@
 #include <ReadBarcode.h>
 #include <ReaderOptions.h>
 
+#include <utility>
+
 #ifdef Q_OS_ANDROID
 #include <QJniObject>
 #endif
@@ -35,6 +37,9 @@ QrScanner::QrScanner(QObject* parent)
     m_decodeThrottle.invalidate();
     connect(&m_decodeWatcher, &QFutureWatcher<QString>::finished, this, [this]() {
         m_decodeInFlight = false;
+        if (std::exchange(m_discardPendingDecode, false))
+            return;
+
         const QString text = m_decodeWatcher.result();
         if (!text.isEmpty())
             qInfo() << "Decoded QR text length" << text.size();
@@ -168,7 +173,6 @@ void QrScanner::start()
 
         m_camera->start();
         m_running = true;
-        m_decodeInFlight = false;
         m_decodeThrottle.restart();
         qInfo() << "Camera start issued. active=" << m_camera->isActive();
         setStatusText(QStringLiteral("Scanning for QR codes..."));
@@ -182,12 +186,16 @@ void QrScanner::start()
         return;
     }
 
-    qApp->requestPermission(QCameraPermission{}, [this, startCamera](const QPermission& permission) {
+    qApp->requestPermission(QCameraPermission{}, this, [this, startCamera](const QPermission& permission) {
         qInfo() << "Camera permission callback status" << permission.status();
         if (permission.status() != Qt::PermissionStatus::Granted) {
             emit errorOccurred(QStringLiteral("Camera permission was denied"));
             return;
         }
+
+        // stop() or another start() may have run while the dialog was open.
+        if (!m_startRequested || m_running)
+            return;
 
         startCamera();
     });
@@ -204,7 +212,8 @@ void QrScanner::stop()
     m_camera.reset();
     m_captureSession.setCamera(nullptr);
     m_running = false;
-    m_decodeInFlight = false;
+    // A decode may still be running on the worker thread; ignore its result.
+    m_discardPendingDecode = m_decodeInFlight;
     setStatusText(QStringLiteral("Scanner stopped"));
     emit runningChanged();
 }
@@ -213,7 +222,8 @@ void QrScanner::clearLastResult()
 {
     setLastResult(QString());
     setLastResultType(QString());
-    setStatusText(QStringLiteral("Scanning for QR codes..."));
+    setStatusText(m_running ? QStringLiteral("Scanning for QR codes...")
+                            : QStringLiteral("Scanner stopped"));
 }
 
 void QrScanner::triggerPrimaryAction()
