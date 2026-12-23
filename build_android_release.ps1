@@ -81,6 +81,9 @@ $configureArgs = @(
 )
 
 & "$qtPrefix\bin\qt-cmake.bat" @configureArgs
+if ($LASTEXITCODE -ne 0) {
+    throw "CMake configure failed with exit code $LASTEXITCODE."
+}
 
 $gradleReleaseApk = ".\$buildDir\android-build\build\outputs\apk\release\android-build-release.apk"
 $releaseApk = ".\$buildDir\QtQmlQrAndroid-release.apk"
@@ -102,12 +105,12 @@ foreach ($path in $stalePaths) {
 & $cmake --build $buildDir
 $buildExitCode = $LASTEXITCODE
 
-if (Test-Path $gradleReleaseApk) {
-    Copy-Item -LiteralPath $gradleReleaseApk -Destination $releaseApk -Force
-    Write-Host "Release APK: $releaseApk"
-    exit 0
+# Gradle signs the APK itself, but androiddeployqt then looks for the unsigned file name and
+# reports a failure. Old APKs were removed above, so an existing file means packaging succeeded.
+if (!(Test-Path $gradleReleaseApk)) {
+    throw "Release APK was not generated: $gradleReleaseApk (build exit code $buildExitCode)"
 }
 
-if ($buildExitCode -ne 0) {
-    throw "Release build failed with exit code $buildExitCode."
-}
+Copy-Item -LiteralPath $gradleReleaseApk -Destination $releaseApk -Force
+Write-Host "Release APK: $releaseApk"
+exit 0
